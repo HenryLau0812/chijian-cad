@@ -1,56 +1,109 @@
-# 尺间 L1：电子倾角 + 设备端离线储存（开发参考原型）
+# 尺间 L1 · Rev A 工程开发包
 
-**版本状态：** C++ 纯协议与数学测试及 CAD 端 JS 单元测试已通过；ESP32 Arduino 固件未实际编译/烧录，模块尚未接入，未测试传感器、电池、射频或掉电耐久。固件默认只有 USB 串口模拟测距入口，不会自行启动激光。真实 M703A/M88 等测距模块的具体版本和 UART 命令、数据格式、量程仍需厂商书面确认；不向未知设备随机发送命令。
+**阶段：可制作的工程原型，非已认证商品。** 默认固件仅模拟测距。真实激光驱动作为独立、默认关闭的参考实现，须取得对应模块的确认文件并通过逐项安全验收后启用。已有协议数学、UART 帧解析、CAD JS 单元测试和 STL 网格测试；尚未进行 ESP32/传感器/激光/移动端真机测试、实际打印、完整电源与安全认证。硬件选择、尺寸和电池方式属于本次暂定方案。
 
-## 硬件
+## 1. 目标与系统架构
 
-- ESP32-C3 DevKit（Arduino-ESP32 3.x 核心，USB 编程）；板上 Flash 建议 4MB 或以上，分区至少提供 256 KiB LittleFS。
-- ST LIS3DH 三轴加速度计 3.3V I²C 模块：VCC→3.3V（核对模块自己的供电要求），GND→GND，SDA→GPIO4，SCL→GPIO5，SA0 选择 0x18（0x19 版本修改常量）。确认板载 I²C 上拉到 3.3V。芯片 X 正轴朝向出光方向，Z 正轴朝上，固定安装后校准；核对实际开发板引出与复用。
-- 完整测距模块（Class 1 或 Class 2），优先选厂家提供 UART TTL/CMOS 版本与使用手册。JRT M703A 40m 是候选而非兼容性保证。只有厂家确认的供电/信号电平才可接，不能将 5V 或 RS232 电平直接连接 ESP32-C3。使用稳定供电（按厂家额定电流留余量），确保共地；UART 预留 GPIO6 RX、GPIO7 TX（核对实际板），当前固件不使用或驱动 UART 激光模块。
-- 原型先用 USB 供电，成品再选合规带保护电池、支持电源路径管理的充电模组和稳压电路；不得直焊裸电芯/绕过保护。
-- 预留 SSD1306 I²C OLED（0x3C）、测量按钮；当前固件通过 USB 串口看结果，OLED/实体按键驱动尚未实现。时间戳需要可选 DS3231 RTC 或后续手机授时；当前记录只有设备 ID、持久编号，没有虚构的实际测量时间。CAD 导出的是手机收到记录的时间。
+| 项目 | Rev A 设计 |
+|---|---|
+| 主控 | ESP32-C3-DevKitM-1 / 4 MB flash，Arduino-ESP32 3.x，BLE |
+| 测距 | JRT M8xx 40 m UART 的参考协议版本；量程/精度/接口以实际出厂规格与验收为准 |
+| 电子倾角仪 | LIS3DH 三轴加速度计；静态重力方向，非磁罗盘/陀螺仪 |
+| 屏幕 | SSD1306 128×64 OLED，距离、校准状态、水平投影、高差、BLE、记录数 |
+| 按键 | 硬件 ARM 双刀开关、测量键、长按校准键 |
+| 脱机存储 | LittleFS 5000 条，24 byte/条；约 120 kB 数据，不覆盖 |
+| 通信 | 20-byte BLE 通知 + 一键补传，兼容尺间 CAD L1 |
+| 供电 | 外置合规 5 V/2 A USB 电源；独立 3.0 V 激光稳压及逻辑转换 |
+| 结构 | 140×68×35 mm 两片式 PETG 打印外壳（不含外置移动电源/突出件） |
+| 不含 | RTC、磁航向传感器、内置电池、绝对坐标跟踪、连续自动发射；不将倾角误作水平朝向 |
 
-## 倾角与距离
+每次测量：硬件 ARM → 机身测量键 → 模组单次测距 + 倾角前后取样 → 通过协议校验 → Flash 持久写入/回读 → OLED/BLE → 手机 CAD。没有手机仍可测量并保存；连接手机后手动同步历史。
 
-静止测量，LIS3DH 以 ±2g、50Hz、高分辨率模式读取 12 组 XYZ。检测重力模长及倾角变化，明显运动/读取失败/未校准则保留原始斜距，但标记倾角无效，不提供水平距。倾角是沿光轴相对水平面的仰角，不是水平罗盘方位。
+## 2. 采购与接线
 
-- θ = atan2(ax, √(ay² + az²)) - 零点偏移；
-- H = D × cos(θ)；Δz = D × sin(θ)；
-- 示例：5,000 mm、+30° → 水平 4,330 mm，高差 +2,500 mm。
-- CAL 仅做水平面单点零偏校准；不替代六面校准、机械光轴配准、温漂测试，不能承诺角度测量精度。机械固定后用可靠水平参考和已知角度测试。
-- 程序显示角度分辨率 0.01° 属于编码精度，绝非传感器角精度。墙体距离需复测，特别是在较大倾角下。
+- [采购清单 BOM.csv](BOM.csv)：数量、型号/采购关键词、验收要求。**供应商报价、实际外形和模组版本均待确认**。勿购买无完整数据手册的拆机激光发射器。
+- [彩色接线图 SVG](wiring.svg)；[逐网络接线表](wiring-netlist.csv)。所有信号名称而非激光插头的针脚号。
+- 模组手册应书面确认：完整 Class 1/2 模组、安全标签、2.5–3.3 V 供电（本设计 3.0 V）、峰值/平均电流、UART 开漏电平与上拉、PWREN 高有效、地址0、固定 19200 baud 8N1、单次命令/成功/失败示例帧、光轴与距离基准、机械图。不同 M8xx/M703A/M88 子型号不能直接互换。参考文档的 VCC 针号存在矛盾，**不按针号猜测**；只用厂家确认信号名的线束。
+- DC/DC 模块先空载调 3.0 V，再用与厂家峰值相符的负载测试；电流能力不足需换额定≥1 A且实际满足峰值的稳压模块。不要使用开发板 3V3 输出供激光。BSS138 转换器 HV=3.3 V、LV=3.0 V；核对上拉及 UART 波形，避免两个电源域直接短接。
+- 连接顺序：断电→共地→逻辑/按键/显示→供电验证→仅在完成模组资料验收后连接激光 VCC、UART 及 PWREN。电脑 USB 编程时先断开外侧 5 V 与激光模组供电；外接 5 V 运行时断开电脑 USB。禁止 5 V 直接接入任何 3.3 V IO；禁止反接或在裸电芯上自行充电。
+- LIS3DH 的正 X 轴沿出光方向、正 Z 朝上，刚性固定；I²C 地址 0x18（若采购到 0x19 版本修改配置），OLED 地址 0x3C；两者共用 SDA4/SCL5。校准前安装完成。
+- 实体 ARM 双刀的 A 极物理控制 PWREN（100k 下拉），B 极给 GPIO3 低电平；必须确认两个触点独立且模组 EN/供电设计原样允许运行。测量 GPIO10、校准 GPIO0，均常开到地。默认禁止激光指令，且不支持手机、串口、启动或连续自动触发。
 
-## 烧录及模拟测试
+## 3. 结构件与打印
 
-Arduino IDE 安装 Espressif Arduino-ESP32 3.x，选择 ESP32C3 Dev Module（按实际板），Flash size 及包含 LittleFS 的分区按板卡配置。打开当前目录 chijian-l1.ino，编译并通过 USB 烧录；串口波特率 115200。使用 Windows/Linux 也可编程，无需 Mac。Arduino IDE 的具体版本/板卡包需要实机确认。
+[可编辑 OpenSCAD 参数模型](enclosure/l1_case.scad) · [底壳 STL](enclosure/L1_RevA_tray.stl) · [上盖 STL](enclosure/L1_RevA_lid.stl)
 
-1. **首次全新、确认没有任何待保留数据的闪存**：如果提示 mount failed，可输入 INIT FACTORY EMPTY 初始化未挂载的 LittleFS。这个指令会抹除该分区，仅用于确认全新空板。如果原板已有数据，则不要执行，先恢复/备份。
-2. 将设备放在水平参考面，输入 CAL；输入 ANGLE 查看按需采样角度。
-3. 输入 MM 5000，生成模拟距离记录（不是实测）；COUNT 查询记录数。设备内完成倾角计算、先写盘并回读校验，再发 BLE。
-4. 手机打开能访问 BLE 的尺间 CAD（Android Chrome 或适用的 iPhone BLE 浏览器；iOS 原生版待编译），点蓝牙 → L1 设备预设 → 扫描选择 ChiJian-L1-… → 订阅。可在记录列表看到模拟数据；默认不自动画线。对已获取的真实数据经过核验后才勾选允许绘图。
-5. 断开手机再录几条，关闭电源、重新启动。重新连接后点击「同步离线记录」，手机补传、按设备 ID + 记录编号去重。历史/模拟记录绝不会自动绘图，可点击手动填入长度；同步失败可重复，设备记录不删除。导出 CSV 可在电脑检查。
-6. 真实距离驱动在厂商数据帧校验通过后，调用 recordMeasurement(mm, false)（在 Arduino 主循环内）。目前刻意不实现激光触发或未知厂商指令。
+- 设计包络：W68×L140×H35 mm，底板3 mm，侧壁2.6 mm，上盖3 mm；底壳及上盖各自为封闭三角网格。四角 M3 试样孔，面板预留 0.96 OLED、两个 12 mm 按键、DPST；前面是整块模组可见的宽开口，不添加聚光镜；后部 USB 与外接电源线开口。模组预留 29×50×15；开发板预留 23×58×12；其余小板和线束按实物选位。没有内置电池仓。
+- 先核对模组实际尺寸、出光面与基准、板上接口、开关螺纹、显示可视窗和安装深度。参数可编辑；**首版采用通用承托台、扎带孔和绝缘固定件，不是定制准确 PCB 孔位**。OLED、稳压和倾角板用绝缘支架/合适的固定材料，倾角板必须不变形、不移动；避免挡住天线与光路。先纸样装配再打印，绝不强塞板件或遮挡模块光学窗口。
+- 建议 PETG，0.2 mm 层高、3–4 道壁、30% 填充；上盖平放，底壳开口朝上。前后矩形窗的跨距按切片预览选择局部支撑。M3 孔和开关孔先打印小试件；螺钉长度以实测避免穿透。切片器核对支撑、尺寸和底层，实际材料公差待验证。
+- OpenSCAD 重导出：
 
-## 离线日志和断电边界
+      openscad -o L1_RevA_tray.stl --export-format binstl -D 'part="tray"' l1_case.scad
+      openscad -o L1_RevA_lid.stl --export-format binstl -D 'part="lid"' l1_case.scad
 
-设备 LittleFS 每条记录固定 24 字节（20 字节原始数据 + 4 字节 CRC32），最多 5000 条，约 120 KB 数据，不覆盖旧记录。每条 append、flush、close 并回读确认才报告成功；掉电后恢复完整连续前缀。若尾部损坏、写失败或容量满，停止追加并明确报错、保留可读取前缀，不自动格式化，也不静默丢弃旧记录。没有真实掉电测试，不能保证最后一次写入必然保存。请同步/导出并备份后再维护日志；当前没有清除历史的手机命令。
+## 4. 固件与烧录（Windows/Linux，无需 Mac）
 
-## BLE 无需输入 UUID（选择 L1 预设）
+打开 [chijian-l1.ino](chijian-l1.ino) 所在完整目录。Arduino IDE 2.x 安装 Espressif Arduino-ESP32 3.x Core，库管理器安装 Adafruit SSD1306 和 Adafruit GFX Library。CI 使用 ESP32 Arduino 3.3.0、SSD1306 2.5.13、GFX 1.12.1；实际 CI 状态见 Actions。选择 ESP32C3 Dev Module，核对板的 4MB Flash/USB 连接、分区至少 256 KiB LittleFS；串口监视器 115200、换行。ESP32 可以从 Windows/Linux USB 烧录，iOS APP 的签名是独立问题。
 
-- Service: 4c310000-3e7d-4f85-9f58-63cb532a1c01
-- Record / Notify: 4c310001-3e7d-4f85-9f58-63cb532a1c01
-- Control / Write with response: 4c310002-3e7d-4f85-9f58-63cb532a1c01，写入单字节 0x53 请求完整历史，不触发激光。
-- 20-byte measurement frame (little endian): [0] 0xC1; [1] flags (1=valid calibrated tilt, 2=history, 4=simulated); [2..5] device ID uint32; [6..9] measurement ID uint32 (1..5000); [10..13] slant mm uint32; [14..15] tilt centidegrees int16 (-32768 invalid); [16..19] horizontal mm uint32 (0 when invalid or vertical). CAD computes signed height difference; no actual timestamp.
-- 10-byte sync end: 0xC2, reserved 0, device ID uint32, count uint32. Notifications are paced but best effort; CAD checks missing numbers and can request again; no erase on acknowledgment. Protocol does not guarantee authenticated pairing/encryption at this stage; prototype only. No automatic distance import from unknown devices.
-- CAD validates geometry and flags, deduplicates, refuses same-key conflicting content, uses horizontal distance by default, and never auto-draws historical/simulated data. Existing generic BLE parsing remains.
+1. **初次只接主控、倾角、OLED、按键，不接激光**。使用默认 `L1_ENABLE_M8XX=0`。新空板若提示挂载失败，且确认没有需要保留的数据，输入 `INIT FACTORY EMPTY` 初始化；该命令抹除未挂载文件系统，旧板绝不能盲目运行。
+2. 放置水平参考面，ARM OFF，按 CAL 2s 或串口 `CAL`；`ANGLE` 检查倾角。输入 `MM 5000`（明确模拟），观察 OLED，`COUNT` 检查存储。断电重启后检查保持；手机未连接也能写入。
+3. CAD 一键连接 L1 并自动订阅（需 BLE 支持），检查模拟记录标志。同步历史、查看是否缺号、导出 CSV；模拟/历史不会自动绘图。
+4. **只有**厂商确认与台架验收清单均完成后，才允许将 [l1_config.h](l1_config.h) 的 `L1_ENABLE_M8XX` 改为1，重新编译/烧录。先检查 ARM OFF 不发指令、上电不发、按键一直按住不发；ARM ON 稳定3秒后，松开并按测量键才发送一次单发命令。超时或协议不符，要求 OFF→ON 后重试，不自动补发。保持固定哑光目标、人员不在光路内；不远程触发。
+5. 参考驱动 [m8xx_driver.h](m8xx_driver.h) 只识别确认的地址0/19200 profile；发送 `AA 00 00 20 00 01 00 00 21`，要求13字节成功帧 `AA 00 00 22 00 03 D3 D2 D1 D0 SQhi SQlo SUM`（32-bit 大端 mm；SQ只解析不据此推断精度）、9字节错误帧。校验为除帧头和末字节之外的低8位累加和；检查寄存器、地址、字数、30–40000 mm 范围。实际模组有不同帧或额外 ACK，先适配并测试，不自动猜测协议。无成功帧不保存为真实值。
+6. 验收真实距离后方可勾选 CAD「已核对真实测距数据，允许 BLE 值进入绘图」。
 
-## Tests
+## 5. 倾角及校准
 
-    g++ -std=c++17 hardware/chijian-l1/protocol-test.cpp -o /tmp/l1proto && /tmp/l1proto
+倾角为沿光轴相对水平面的仰角，不代表磁北/真北。静态采样 ±2g、50Hz、高分辨率，12组 XYZ，重力模长与变化检查；实测前后倾角差超过0.4°、任一读取无效或未校准时保留斜距，但不提供有效水平距/高差（算法阈值不是精度保证）。计算：
+
+- θ = atan2(ax, √(ay²+az²)) − 零点
+- H = D cos θ；Δz = D sin θ
+- 测试样例 D=5000 mm，θ=+30° → H=4330 mm，Δz=2500 mm。
+
+0.01° 是记录编码分辨率，不是实际测量精度。单点校准不能替代六面校准、光轴对准、温漂验证。水平点及±15/30/45/60°用已校准的角度参考重复测量，记录平均、最大误差、标准差；移动中不保证角度有效。核对距离零点以模组基准为准（壳体后端到模组测量基准有差，当前没有自动补偿），用标准长度尺实测后再设置补偿或更新固件，不能直接将壳体尺寸加入每条测量。
+
+## 6. 非易失日志与 CAD 协议
+
+每条24字节：20字节数据 + CRC32。最大5000条，append/flush/close/回读确认后才出屏并通知；恢复连续有效前缀，损坏/满则停止追加并保留数据，不自动格式化、不覆盖。真实断电耐久未测，不能保证最后一次写入。当前没有清空历史手机指令；维护前导出 CSV 并备份。设备无RTC，序号非时间戳；CSV 标记手机接收时间。
+
+- BLE Service: `4c310000-3e7d-4f85-9f58-63cb532a1c01`
+- Record Notify: `4c310001-3e7d-4f85-9f58-63cb532a1c01`
+- Control Write with response: `4c310002-3e7d-4f85-9f58-63cb532a1c01`；单字节 0x53 请求全历史，绝不触发激光。
+- C1 20 byte little endian：magic(1)，flags(1；bit0倾角有效，bit1历史，bit2模拟)，设备ID(4)，编号(4，1..5000)，斜距 mm(4)，倾角0.01° int16(2；无效−32768)，水平距mm(4；无效0)。
+- C2 10 byte：magic 0xC2，reserved 0，设备ID(4)，记录总数(4)。历史通知尽力发送，不删除源文件；CAD 查漏、按设备编号去重，可重试。原型 BLE 无已认证配对或加密保证；请在受控环境使用。
+- CAD「连接尺间 L1」自动填 UUID、过滤 L1 服务并订阅；一般仪器继续使用原有通用 BLE 调试。默认以有效水平距绘图，亦可选斜距；历史、模拟不会自动绘图，点击记录可手动填长度。未核验/本地存储失败时不自动画线。iPhone Safari 不具备所需 Web Bluetooth，需原生 APP 或实际支持所需 BLE API 的浏览器；Android Chromium 兼容机可测试。网页不能使用 iOS RoomPlan 原生 LiDAR。
+
+## 7. 分阶段验收清单
+
+| 阶段 | 通过条件 | 状态 |
+|---|---|---|
+| 软件协议 | C++ BLE/CRC/几何、UART解析好坏帧、CAD校验/去重/历史隔离 | 本地测试通过 |
+| 结构件 | 两 STL 封闭、尺寸边界正确 | 数字网格通过，实物未打印 |
+| CI | 默认及参考驱动两配置 Arduino 编译 | Actions 待实际结果 |
+| 台架供电 | 稳压3.0 V及实际峰值负载、纹波/电平正确、5V与USB互斥 | 未测 |
+| 模组资料 | 对应型号、激光安全、引脚、波特率、帧、测量基准书面确认 | 待供应商 |
+| 模拟测试 | OLED/按键、校准、ARM OFF不通信、日志满/掉电不静默覆盖 | 未真机测 |
+| 实测 | 在适合的目标上，1/2/5/10 m及可行更长距离多次比对，单位正确；超时/断ARM/重复按键不重复触发 | 未测 |
+| 倾角 | 多角度重复精度、运动拒绝、光轴对准、温漂 | 未测 |
+| 结构 | 光学窗口无阻挡/异常反射、无松动、无过热、外壳绝缘、电源线应力释放 | 未测 |
+| BLE/CAD | Android/iOS 真机连接、重连、通知、断线历史同步、项目绘图及导出 | 未真机测 |
+| 安全 | 整机激光等级、电气/充电/EMC 及当地合规审查 | 未完成 |
+
+基础测试：
+
+    g++ -std=c++17 tests/l1-firmware-protocol.cpp -o /tmp/l1p && /tmp/l1p
+    g++ -std=c++17 tests/l1-m8xx-test.cpp -o /tmp/l1m && /tmp/l1m
     node tests/l1-protocol-unit.cjs
-    # For an actual browser integration test, install Playwright + Chromium and provide its binary:
-    CHROMIUM=/path/to/chromium node tests/l1-test.cjs
+    npm run build
 
-Test results scope: mathematical core and packet integrity, JS decoder, dedup, simulation safety, missing-history detection, CSV content; browser executable unavailable in this run; native compile and true hardware tests pending.
+在仓库根运行上述命令。Chromium 或真实设备测试需另行完成。Arduino 编译见 [.github/workflows/l1-firmware.yml](../../.github/workflows/l1-firmware.yml)。
 
-Laser safety: buy a complete certified Class 1/2 module, never alter the optical path or drive current; no exposure to eyes or people. Verify the finished enclosure, optical openings, electrical isolation and final safety classification rather than assuming component certification covers the complete product.
+**激光安全：** 只采购带可核验安全标签、正规认证的完整测距模块；不得改光学件、激光驱动功率或绕过自带保护。勿对人/眼睛、动物、镜面或车辆发射；不可观察光学窗口内部。使用受控环境的固定哑光测试目标。ARM 并非经过安全认证的互锁，固件也不能替代模块安全电路，整机安全等级需独立验证。
+
+## 8. 参考资料
+
+- Espressif ESP32-C3-DevKitM-1 User Guide: https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32c3/esp32-c3-devkitm-1/user_guide.html
+- ST LIS3DH: https://www.st.com/en/mems-and-sensors/lis3dh.html
+- Adafruit LIS3DH breakout: https://www.adafruit.com/product/2809
+- JRT：M8xx系列对应出厂协议、线束及机械图（按采购型号向厂家索取，本文参考协议不是所有版本保证）。
+- SparkFun：BSS138 logic level converter BOB-12009（核对采购模块电气参数）。

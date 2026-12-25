@@ -1,0 +1,35 @@
+name: L1 firmware validation
+on:
+  push:
+    paths:
+      - 'hardware/chijian-l1/**'
+      - 'tests/l1-*.cpp'
+      - 'tests/l1-protocol-unit.cjs'
+      - 'src/index.html'
+      - '.github/workflows/l1-firmware.yml'
+  workflow_dispatch:
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Arduino dependencies
+        run: |
+          arduino-cli config init
+          arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core install esp32:esp32@3.3.0 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli lib install "Adafruit SSD1306@2.5.13" "Adafruit GFX Library@1.12.1"
+      - name: Protocol and CAD tests
+        run: |
+          g++ -std=c++17 tests/l1-firmware-protocol.cpp -o /tmp/l1p && /tmp/l1p
+          g++ -std=c++17 tests/l1-m8xx-test.cpp -o /tmp/l1m && /tmp/l1m
+          node tests/l1-protocol-unit.cjs
+      - name: Compile safe default firmware
+        run: arduino-cli compile --fqbn esp32:esp32:esp32c3 --output-dir build/l1-safe hardware/chijian-l1
+      - name: Compile reference driver (not authorized to flash until qualified)
+        run: arduino-cli compile --fqbn esp32:esp32:esp32c3 --build-property 'compiler.cpp.extra_flags=-DL1_ENABLE_M8XX=1' --output-dir build/l1-reference hardware/chijian-l1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: l1-safe-simulation-firmware
+          path: build/l1-safe/

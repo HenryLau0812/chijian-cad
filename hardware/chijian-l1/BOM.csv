@@ -1,0 +1,16 @@
+编号,数量,名称,推荐型号或规格,采购检索关键词/链接,验收要求
+1,1,主控,Espressif ESP32-C3-DevKitM-1 4MB Flash,https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32c3/esp32-c3-devkitm-1/user_guide.html,核实板型与GPIO引脚及5V供电
+2,1,激光测距模组,JRT M8xx 40m UART 参考协议版本（向厂家定制确认）,成都精睿/JRT M88 40m UART 19200 3.0V,必须提供对应型号手册/线束定义/安全等级/峰值电流/机械图/出厂测量基准及示例帧
+3,1,倾角传感器,Adafruit LIS3DH breakout #2809 或等效3.3V I2C,https://www.adafruit.com/product/2809,地址0x18且可确认X轴方向
+4,1,显示屏,SSD1306 0.96英寸 128x64 I2C 四针 3.3V可用,SSD1306 OLED I2C 0x3C 0.96 3.3V,屏窗位置及模块高度实测后调整外壳
+5,1,独立激光降压,Pololu D36V6ALV 2.5-7.5V可调（候选）,Pololu D36V6ALV  adjustable buck regulator,输出设为3.0V并负载验收；至少0.6A且覆盖厂商启动峰值；不足选1A以上
+6,1,电平转换模块,BSS138 双向开漏电平转换板 HV/LV 4路,SparkFun BOB-12009 logic level converter bidirectional,HV=3.3V LV=3.0V 且UART方向与开漏上拉核实
+7,1,激光使能开关,DPST 双刀单掷锁定型 独立触点,DPST ON OFF mini switch,额定DC符合使用；实测孔位；两触点分别接PWREN与ARM
+8,2,实体按键,常开瞬时按钮 12mm 面板安装,12mm momentary NO push button,无灯或灯不接；机械尺寸实测
+9,1,电源,合规5V 2A USB移动电源/桌面电源,5V 2A certified USB power bank,外置供电；禁止同时从电脑USB与5V引脚供电
+10,1,USB供电转接,带标识5V/GND USB电源转接线或端子,USB 5V power pigtail,只取供电；线缆极性实测
+11,1,电阻,100kΩ 1/4W,100k resistor,PWREN下拉；确认模块允许
+12,2,电容,100nF与100uF（按模组要求）,100nF ceramic + 100uF rated 6.3V or higher,紧贴激光供电端；供电瞬态核实
+13,1,结构组件,PETG 3D打印底壳与上盖,文件 enclosure/*.stl,先纸样测量/光路验证再打印
+14,4,螺钉,M3 x 8 自攻或与实际打印孔匹配,M3 plastic self tapping screw,防止穿出或触碰PCB；孔径试样验证
+15,1,装配辅料包,绝缘板/间隔柱/尼龙扎带/绝缘固定胶/线束/应力释放,DIY electronics mounting kit,不遮挡光路；无裸露短路；倾角板刚性安装

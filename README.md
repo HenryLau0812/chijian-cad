@@ -19,9 +19,11 @@
 - 网页/Android 不支持 iPhone 原生扫描，但可导入 `chijian-roomplan-v1` JSON、导出原始扫描数据或运行标明“模拟”的示例（`examples/roomplan-sample.json`）。HTTPS 网页不能绕过 iOS 原生 API 限制。
 - 以激光测距仪复核关键尺寸；LiDAR 图纸为实地测量估算，非专业施工精度保证。原生 RoomPlan Swift 代码尚未在 Xcode 或真机完成编译验证；浏览器扫描结果转换用模拟数据测试。
 
-## 尺间 L1 设备开发预览（倾角 + 离线数据）
+## 尺间 L1 Rev A 硬件开发包
 
-新增 [L1 参考固件及硬件方案](hardware/chijian-l1/README.md)：ESP32-C3 + LIS3DH + LittleFS。实测模块需先确认 UART 协议，固件当前串口距离输入为明确标记的模拟数据，不控制激光。倾角校准后可随记录发送斜距、水平投影、高差及设备/测量编号；每次记录先写入设备闪存，历史同步按编号去重，不自动绘图。CAD 蓝牙面板内增加 L1 预设、同步、历史列表与 CSV 导出。没有真实测量时间戳；导出时间指手机接收时间。C++ / JS 单元测试已通过，ESP32/浏览器/原生真机测试尚未完成。
+[完整开发方案](hardware/chijian-l1/README.md) · [采购清单](hardware/chijian-l1/BOM.csv) · [接线图](hardware/chijian-l1/wiring.svg) · [固件](hardware/chijian-l1/chijian-l1.ino) · [上盖 STL](hardware/chijian-l1/enclosure/L1_RevA_lid.stl) · [底壳 STL](hardware/chijian-l1/enclosure/L1_RevA_tray.stl)。
+
+ESP32-C3 + LIS3DH + SSD1306 + LittleFS，5000条脱机测量记录；预留 JRT M8xx 40m UART 驱动，默认关闭真实激光指令，只有厂家协议和安全验收后启用。CAD 蓝牙面板「连接尺间 L1」过滤专用服务并自动订阅、支持重连、补传、去重、CSV与斜距/水平距绘图；模拟或历史记录不自动画线。内置的是电子倾角而非磁罗盘。C++/JS协议测试与STL数字封闭网格验证通过；Arduino编译见 Actions，实物与 iOS/Android 真机尚未验证。
 
 ## GitHub Pages
 

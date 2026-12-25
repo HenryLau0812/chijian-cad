@@ -1,4 +1,4 @@
-#include "l1_protocol.h"
+#include "../hardware/chijian-l1/l1_protocol.h"
 #include <cassert>
 #include <iostream>
 using namespace L1;
