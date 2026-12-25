@@ -7,10 +7,10 @@ text{font-family:Arial,'Noto Sans CJK SC','WenQuanYi Zen Hei',sans-serif;fill:#1
 .sig{fill:none;stroke:#176bc2;stroke-width:3}.arm{fill:none;stroke:#087a68;stroke-width:3}.s{font-size:14px}
 </style></defs>
 <rect width="1240" height="850" fill="white"/>
-<text x="35" y="46" class="h">尺间 L1 · Rev A 接线图 / Wiring</text>
+<text x="35" y="46" class="h">尺间 L1 · Rev A-CN 接线图 / Wiring</text>
 <text x="35" y="74" class="sub">模块级连接图（不是 PCB 原理图） · 3.0 V 激光供电 · 实物线束仅按厂商确认的信号名连接</text>
 <rect x="35" y="100" width="190" height="96" class="box"/><text x="50" y="127" class="label">外置 USB 5 V</text><text x="50" y="153">5 V / 2 A 电源</text><text x="50" y="177">GND 共地</text>
-<rect x="300" y="100" width="240" height="96" class="box"/><text x="315" y="127" class="label">独立 DC/DC</text><text x="315" y="153">VIN 5 V → VOUT 3.0 V</text><text x="315" y="177">≥0.6 A，按峰值复核</text>
+<rect x="300" y="100" width="240" height="96" class="box"/><text x="315" y="127" class="label">MP1584EN DC/DC</text><text x="315" y="153">VIN 5 V → VOUT 3.0 V</text><text x="315" y="177">实测≥0.6 A及峰值</text>
 <path class="p5" d="M225 135H300 M265 135V246H322"/><text x="228" y="119" class="s">5 V</text>
 <path class="p30" d="M540 150H1093V231"/><text x="728" y="137" fill="#ba26a8">3.0 V LASER</text>
 <rect x="322" y="246" width="270" height="305" class="box"/><text x="340" y="273" class="label">ESP32-C3-DevKitM-1</text>
@@ -18,11 +18,11 @@ text{font-family:Arial,'Noto Sans CJK SC','WenQuanYi Zen Hei',sans-serif;fill:#1
 <text x="340" y="432">GPIO7 · TX</text><text x="340" y="462">GPIO6 · RX</text><text x="340" y="497">GPIO3 · ARM</text><text x="340" y="530">GPIO10 / GPIO0</text>
 <rect x="35" y="255" width="225" height="175" class="box"/><text x="51" y="283" class="label">I²C：同一总线</text><text x="51" y="311">LIS3DH · 0x18</text><text x="51" y="336">SSD1306 · 0x3C</text><text x="51" y="365">VCC → 3V3</text><text x="51" y="389">SDA / SCL / GND</text><text x="51" y="413" class="s">上拉至 3.3 V</text>
 <path class="p3" d="M260 331H322"/><path class="sig" d="M260 366H322 M260 396H322"/>
-<rect x="650" y="242" width="225" height="235" class="box"/><text x="666" y="270" class="label">BSS138 电平转换</text><text x="666" y="300">HV 3.3 V / LV 3.0 V</text><text x="666" y="330">GND 共地</text><text x="666" y="401" class="s">HV1 → LV1</text><text x="666" y="431">TX → RX</text><text x="666" y="462">RX ← TX</text>
+<rect x="650" y="242" width="225" height="235" class="box"/><text x="666" y="270" class="label">微雪 BSS138 电平转换</text><text x="666" y="300">VB 3.3 V / VA 3.0 V</text><text x="666" y="330">GND 共地</text><text x="666" y="401" class="s">B1/HV1 → A1/LV1</text><text x="666" y="431">TX → RX</text><text x="666" y="462">RX ← TX</text>
 <path class="p3" d="M592 331H625V300H650"/><path class="p30" d="M760 150V242"/>
 <path class="sig" d="M592 426H650 M592 456H650 M875 426H960 M875 456H960"/>
-<rect x="960" y="231" width="245" height="270" class="box"/><text x="978" y="259" class="label">JRT M8xx 模组</text><text x="978" y="287">VCC = 3.0 V</text><text x="978" y="315">GND</text><text x="978" y="342">100 nF ∥ 100 µF</text><text x="978" y="368" class="s">跨 VCC/GND（近模组）</text><text x="978" y="431">RX ← LV1</text><text x="978" y="461">TX → LV2</text><text x="978" y="488">PWREN</text>
-<rect x="660" y="530" width="265" height="145" class="box"/><text x="677" y="557" class="label">DPST 硬件 ARM 开关</text><text x="677" y="586">A：3.0 V → PWREN</text><text x="677" y="611">B：GPIO3 → GND</text><text x="677" y="642" class="s">两个独立触点，机械联动</text>
+<rect x="960" y="231" width="245" height="270" class="box"/><text x="978" y="259" class="label">JRT M8xx 模组</text><text x="978" y="287">VCC = 3.0 V</text><text x="978" y="315">GND</text><text x="978" y="342">100 nF ∥ 100 µF</text><text x="978" y="368" class="s">跨 VCC/GND（近模组）</text><text x="978" y="431">RX ← A1/LV1</text><text x="978" y="461">TX → A2/LV2</text><text x="978" y="488">PWREN</text>
+<rect x="660" y="530" width="265" height="145" class="box"/><text x="677" y="557" class="label">DPDT 硬件 ARM 开关</text><text x="677" y="586">A刀 ON: 3.0 V → PWREN</text><text x="677" y="611">B刀 ON: GPIO3 → GND</text><text x="677" y="642" class="s">两刀独立；OFF触点绝缘</text>
 <path class="p30" d="M925 580H973"/><text x="933" y="569" class="s">3.0 V</text><path class="arm" d="M925 607H1082V501 M592 491H621V610H660"/>
 <text x="1024" y="534" class="s">PWREN</text><path class="g" d="M1082 550H1125V575"/><rect x="1114" y="575" width="21" height="34" fill="white" stroke="#53677a"/><text x="1140" y="595" class="s">100k</text><path class="g" d="M1125 609V642 M1111 642H1139 M1116 648H1134 M1122 654H1128"/>
 <rect x="35" y="466" width="225" height="120" class="box"/><text x="51" y="494" class="label">两个常开按钮</text><text x="51" y="528">测量 GPIO10 → GND</text><text x="51" y="555">校准 GPIO0 → GND</text><path class="arm" d="M260 529H322"/>

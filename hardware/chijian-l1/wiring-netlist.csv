@@ -1,14 +1,14 @@
-网络,起点,终点,注意
+﻿网络,起点,终点,注意
 5V,外接USB 5V供电正极,DevKit 5V引脚 + 降压模块 VIN,USB编程前断开全部外供；不能把5V送到3V3
 GND,外接USB GND,DevKit GND + 降压GND + 激光GND + LIS3DH GND + SSD1306 GND + 电平转换GND,共地
-3V3,DevKit 3V3,LIS3DH VIN + SSD1306 VCC + 电平转换 HV,只供低电流逻辑；不供激光
-3V0,降压模块 VOUT,激光 VCC + 电平转换 LV + DPST A 输入,先调3.0V并确认峰值负载
+3V3,DevKit 3V3,LIS3DH VIN + SSD1306 VCC + 电平转换 VB/HV,只供低电流逻辑；不供激光
+3V0,降压模块 VOUT,激光 VCC + 电平转换 VA/LV + DPDT A档 ON 触点,先调3.0V并确认峰值负载
 SDA,GPIO4,LIS3DH SDA + OLED SDA,3.3V上拉
 SCL,GPIO5,LIS3DH SCL + OLED SCL,3.3V上拉
-UART_TX,GPIO7,转换器HV1 → LV1 → 激光RX,3.0V开漏兼容；核对线束
-UART_RX,GPIO6,转换器HV2 ← LV2 ← 激光TX,3.0V开漏兼容；核对线束
-LASER_ENABLE,DPST A 输出,激光 PWREN + 100kΩ 下拉到 GND,硬件使能；确认高有效和接口电平后才接
-ARM_SENSE,GPIO3,DPST B → GND,INPUT_PULLUP；ON=低；和A独立触点
+UART_TX,GPIO7,转换器B1/HV1 → A1/LV1 → 激光RX,3.0V开漏兼容；核对线束
+UART_RX,GPIO6,转换器B2/HV2 ← A2/LV2 ← 激光TX,3.0V开漏兼容；核对线束
+LASER_ENABLE,DPDT A刀 COM（OFF触点悬空绝缘）,激光 PWREN + 100kΩ 下拉到 GND,硬件使能；确认高有效和接口电平后才接
+ARM_SENSE,GPIO3,DPDT B刀 COM → 同一ON档触点 → GND,INPUT_PULLUP；ON=低；和A独立触点；OFF触点悬空绝缘
 MEASURE,GPIO10,常开测量键 → GND,INPUT_PULLUP；只在启用真实驱动且已ARM后接受
 CAL,GPIO0,常开校准键 → GND,INPUT_PULLUP；断开ARM后按住2s
 LASER_BYPASS,激光VCC,100nF及100uF并联到GND,靠近模组；按厂商要求修正电容

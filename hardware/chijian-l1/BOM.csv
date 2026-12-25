@@ -1,16 +1,18 @@
-编号,数量,名称,推荐型号或规格,采购检索关键词/链接,验收要求
-1,1,主控,Espressif ESP32-C3-DevKitM-1 4MB Flash,https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32c3/esp32-c3-devkitm-1/user_guide.html,核实板型与GPIO引脚及5V供电
-2,1,激光测距模组,JRT M8xx 40m UART 参考协议版本（向厂家定制确认）,成都精睿/JRT M88 40m UART 19200 3.0V,必须提供对应型号手册/线束定义/安全等级/峰值电流/机械图/出厂测量基准及示例帧
-3,1,倾角传感器,Adafruit LIS3DH breakout #2809 或等效3.3V I2C,https://www.adafruit.com/product/2809,地址0x18且可确认X轴方向
-4,1,显示屏,SSD1306 0.96英寸 128x64 I2C 四针 3.3V可用,SSD1306 OLED I2C 0x3C 0.96 3.3V,屏窗位置及模块高度实测后调整外壳
-5,1,独立激光降压,Pololu D36V6ALV 2.5-7.5V可调（候选）,Pololu D36V6ALV  adjustable buck regulator,输出设为3.0V并负载验收；至少0.6A且覆盖厂商启动峰值；不足选1A以上
-6,1,电平转换模块,BSS138 双向开漏电平转换板 HV/LV 4路,SparkFun BOB-12009 logic level converter bidirectional,HV=3.3V LV=3.0V 且UART方向与开漏上拉核实
-7,1,激光使能开关,DPST 双刀单掷锁定型 独立触点,DPST ON OFF mini switch,额定DC符合使用；实测孔位；两触点分别接PWREN与ARM
-8,2,实体按键,常开瞬时按钮 12mm 面板安装,12mm momentary NO push button,无灯或灯不接；机械尺寸实测
-9,1,电源,合规5V 2A USB移动电源/桌面电源,5V 2A certified USB power bank,外置供电；禁止同时从电脑USB与5V引脚供电
-10,1,USB供电转接,带标识5V/GND USB电源转接线或端子,USB 5V power pigtail,只取供电；线缆极性实测
-11,1,电阻,100kΩ 1/4W,100k resistor,PWREN下拉；确认模块允许
-12,2,电容,100nF与100uF（按模组要求）,100nF ceramic + 100uF rated 6.3V or higher,紧贴激光供电端；供电瞬态核实
-13,1,结构组件,PETG 3D打印底壳与上盖,文件 enclosure/*.stl,先纸样测量/光路验证再打印
-14,4,螺钉,M3 x 8 自攻或与实际打印孔匹配,M3 plastic self tapping screw,防止穿出或触碰PCB；孔径试样验证
-15,1,装配辅料包,绝缘板/间隔柱/尼龙扎带/绝缘固定胶/线束/应力释放,DIY electronics mounting kit,不遮挡光路；无裸露短路；倾角板刚性安装
+﻿编号,数量,名称,国内采购型号（优先）,推荐渠道,搜索关键词,参考链接（官方页面/淘宝搜索）,人民币参考/预算（非报价）,采购前验收条件
+1,1,主控,乐鑫 ESP32-C3-DevKitM-1-N4X，4MB Flash,乐鑫官方购买入口/淘宝/京东,ESP32-C3-DevKitM-1-N4X,https://www.espressif.com/zh-hans/dev-board/esp32-c3-devkitm-1-cn,60（乐鑫页面样品参考价）,原版板25.4×38.91 mm；GPIO0/3/4/5/6/7/10均需引出；核对5V脚和USB位置
+2,1,激光测距模组,成都景瑞特 JRT M88B（40m，TTL/UART版本，须与厂家确认）,景瑞特厂家询价；官网,景瑞特 M88B 40米 激光测距模块 TTL UART 19200,https://www.laserrangesensor.com/laser-distance-sensor/laser-measuring-solutions/accuracy-arduino-40m-ttl-laser-sensor.html,询价,参考M8xx协议版本，要求书面确认VCC/GND/TX/RX/PWREN、3.0V适用、峰值电流、19200 8N1、地址0、示例帧、测量基准、Class 1或2认证；不要订USB/RS232/RS485版本
+3,1,电子倾角板,深圳优信电子 Your Cee LIS3DH 三轴加速度计成品模块（原芯片LIS3DH）,淘宝 深圳优信电子/Your Cee,LIS3DH 三轴加速度计模块 Your Cee,https://s.taobao.com/search?q=LIS3DH%20%E4%B8%89%E8%BD%B4%E5%8A%A0%E9%80%9F%E5%BA%A6%E8%AE%A1%E6%A8%A1%E5%9D%97%20%E4%BC%98%E4%BF%A1%E7%94%B5%E5%AD%90,5–15（预算）,采购带焊接PCB而非裸IC；支持3.3V I2C；SA0可选0x18（另0x19可改常量），WHO_AM_I=0x33；核对方向和实际芯片
+4,1,OLED 显示模块,DFRobot DFR0650 0.96英寸 SSD1306 128×64（I2C默认）；经济替代：国产通用4针 SSD1306 0.96 128×64 0x3C,DFRobot创客商城/淘宝,DFR0650 SSD1306 0.96 12864 I2C,https://linpro.dfrobot.com.cn/goods-2688.html,89（官网标价）；通用模块约10–20（预算）,VCC用3.3V；默认I2C地址0x3C、上电复位；DFR0650 PCB30×30 mm、可视区21.744×10.864mm；采购前确认128×64；不买SH1106、128×32
+5,1,独立激光降压板,深圳优信电子 MP1584EN 可调 DC-DC 降压模块（市售标称3A）,淘宝 深圳优信电子/TELESKY,MP1584EN 降压可调 模块 4.5V 28V 3A,https://s.taobao.com/search?q=MP1584EN%20%E9%99%8D%E5%8E%8B%E5%8F%AF%E8%B0%83%20%E6%A8%A1%E5%9D%97%20%E4%BC%98%E4%BF%A1%E7%94%B5%E5%AD%90,5–15（预算）,芯片规格输入4.5–28V；5V输入、空载调3.0V后做带载、启动瞬态和温升检查；模块实际持续电流须>=0.6A并覆盖厂家峰值；标称3A不保证实际能力；不合格不用
+6,1,UART 电平转换,微雪电子 Waveshare Logic Level Converter BSS138 4路双向模块,微雪官网资料/淘宝微雪旗舰店,微雪 Logic Level Converter BSS138 电平转换 4路,https://dd.waveshare.net/wiki/Logic_Level_Converter,5–20（预算）,VA/A侧=3.0V（LV），VB/B侧=3.3V（HV），共地；两侧上拉与UART电平波形实测；不买单向模块或RS232转换板
+7,1,激光ARM开关,创都 CAX-MTS202B1-BB-11.7JL M6双刀双掷 两档保持型 ON-ON,立创商城 C55159890,CAX-MTS202B1-BB-11.7JL,https://item.szlcsc.com/58918554.html,5–15（预算）,作为两个独立的ON/OFF信号触点使用；每刀仅使用COM和同一ON档触点，OFF两个空闲触点单独绝缘；确认小信号DC适用与档位；M6面板孔6.2mm暂定
+8,2,实体按键,温州大和 CDOE 12mm 圆形面板 无锁自复位 常开（无灯2脚，或不接灯）,淘宝 大和按钮网络店,CDOE 12mm 无锁 自复位 常开 按钮 2脚,https://s.taobao.com/search?q=CDOE%2012mm%20%E6%97%A0%E9%94%81%20%E8%87%AA%E5%A4%8D%E4%BD%8D%20%E5%B8%B8%E5%BC%80%20%E6%8C%89%E9%92%AE,5–10/只（预算）,直径12mm，按下才接通；不要自锁常闭；确认本体与端子高度留足绝缘空间
+9,1,外置电源,小米/绿联正规国标移动电源或5V USB电源；USB-A固定5V输出≥2A，现有合格电源可复用,小米商城/京东自营/天猫官方,小米 10000mAh 充电宝 USB-A 5V 2A 3C,https://www.mi.com/dianyuan10000,已有0；新购以官方为准,确认中国大陆销售版本及适用认证，5V输出不使用PD/QC升压触发器；检查低负载不断电；外置；烧录前断外供
+10,1,5V电源转接,USB-A公头 5V/GND 两芯电源引线/USB-A公头转螺丝端子,淘宝/立创,USB A 公头 5V GND 电源 转接 端子,https://s.taobao.com/search?q=USB%20A%20%E5%85%AC%E5%A4%B4%205V%20GND%20%E7%94%B5%E6%BA%90%20%E8%BD%AC%E6%8E%A5%20%E7%AB%AF%E5%AD%90,3–10（预算）,USB-A固定5V供电，核对VCC/GND极性，线缆容量≥2A；绝缘及应力释放
+11,1,下拉电阻,风华/厚声等 100kΩ 1/4W 直插（买1包可备用）,立创商城/淘宝,100K 欧姆 1/4W 直插电阻,https://s.taobao.com/search?q=100K%201/4W%20%E7%9B%B4%E6%8F%92%E7%94%B5%E9%98%BB,1–3（预算）,PWREN下拉，确认模组允许，误差1%或5%
+12,各1,去耦电容,100nF 104 16V 陶瓷 + 100uF 10V或16V 电解（国产常规件）,立创商城/淘宝,104 100nF 16V 陶瓷电容 100uF 16V 电解电容,https://s.taobao.com/search?q=104%20100nF%2016V%20%E9%99%B6%E7%93%B7%E7%94%B5%E5%AE%B9%20100uF%2016V%20%E7%94%B5%E8%A7%A3%E7%94%B5%E5%AE%B9,2–5（预算）,以激光厂商去耦要求及电源稳定性为准；电解极性正确；紧贴VCC/GND
+13,1套,结构件,国产PETG FDM打印（底壳+上盖，Rev A-CN STL）,嘉立创3D打印/淘宝3D打印代工,PETG 3D打印 代工 STL,https://www.jlc-3dp.cn/,按STL报价,先核对实际板件/开关/窗口/连接器和光学窗口；样品验收后才印；外置电源不进壳
+14,4,外壳紧固件,M3×8 塑料自攻螺钉或匹配打印孔的螺钉（按实测选）,淘宝/立创,M3 8mm 塑料 自攻 螺钉,https://s.taobao.com/search?q=M3%208mm%20%E5%A1%91%E6%96%99%20%E8%87%AA%E6%94%BB%20%E8%9E%BA%E9%92%89,2–5（预算）,先试样，长度不得穿壳或碰PCB
+15,1套,装配辅料,国产杜邦线/硅胶线/热缩管/绝缘垫/尼龙扎带/固定支架/应力释放,淘宝/立创,杜邦线 硅胶线 热缩管 尼龙扎带 绝缘垫,https://s.taobao.com/search?q=%E6%9D%9C%E9%82%A6%E7%BA%BF%20%E7%A1%85%E8%83%B6%E7%BA%BF%20%E7%83%AD%E7%BC%A9%E7%AE%A1%20%E5%B0%BC%E9%BE%99%E6%89%8E%E5%B8%A6%20%E7%BB%9D%E7%BC%98%E5%9E%AB,15–35（预算）,传感器刚性固定；不遮挡光路、天线和连接器；激光电源使用足够载流能力线材
+16,1,USB数据线（如没有）,绿联或山泽 USB-A转Micro USB 数据线；按所购主控USB口选择,京东/淘宝,USB A Micro USB 数据线 绿联,https://s.taobao.com/search?q=USB%20A%20Micro%20USB%20%E6%95%B0%E6%8D%AE%E7%BA%BF%20%E7%BB%BF%E8%81%94,已有0；5–20（预算）,仅用于主控编程，必须支持数据；连接电脑前断开外接5V与激光供电
+17,1套,原型调试工具（已有可不买）,优利德 UT39系列或同等万用表；电子负载/适用假负载及示波器可借用,京东/天猫旗舰店/电子实验室,优利德 万用表 UT39,https://s.taobao.com/search?q=%E4%BC%98%E5%88%A9%E5%BE%B7%20%E4%B8%87%E7%94%A8%E8%A1%A8%20UT39,视已有工具选择,带载确认稳压与峰值/纹波；不要在激光连接状态调电位器；没有合适测试条件先只做模拟
