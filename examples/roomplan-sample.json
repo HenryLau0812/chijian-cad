@@ -1,0 +1,106 @@
+{
+  "schema": "chijian-roomplan-v1",
+  "units": "mm",
+  "source": "sample-roomplan",
+  "capturedAt": null,
+  "surfaces": [
+    {
+      "id": "w1",
+      "type": "wall",
+      "a": {
+        "x": 0,
+        "y": 0
+      },
+      "b": {
+        "x": 4000,
+        "y": 0
+      },
+      "heightMM": 2600,
+      "confidence": "high"
+    },
+    {
+      "id": "w2",
+      "type": "wall",
+      "a": {
+        "x": 4000,
+        "y": 0
+      },
+      "b": {
+        "x": 4000,
+        "y": 3000
+      },
+      "heightMM": 2600,
+      "confidence": "high"
+    },
+    {
+      "id": "w3",
+      "type": "wall",
+      "a": {
+        "x": 4000,
+        "y": 3000
+      },
+      "b": {
+        "x": 0,
+        "y": 3000
+      },
+      "heightMM": 2600,
+      "confidence": "high"
+    },
+    {
+      "id": "w4",
+      "type": "wall",
+      "a": {
+        "x": 0,
+        "y": 3000
+      },
+      "b": {
+        "x": 0,
+        "y": 0
+      },
+      "heightMM": 2600,
+      "confidence": "high"
+    },
+    {
+      "id": "d1",
+      "type": "door",
+      "a": {
+        "x": 450,
+        "y": 0
+      },
+      "b": {
+        "x": 1350,
+        "y": 0
+      },
+      "heightMM": 2100,
+      "confidence": "medium"
+    },
+    {
+      "id": "win1",
+      "type": "window",
+      "a": {
+        "x": 900,
+        "y": 3000
+      },
+      "b": {
+        "x": 2500,
+        "y": 3000
+      },
+      "heightMM": 1200,
+      "confidence": "medium"
+    },
+    {
+      "id": "o1",
+      "type": "opening",
+      "a": {
+        "x": 4000,
+        "y": 1100
+      },
+      "b": {
+        "x": 4000,
+        "y": 1800
+      },
+      "heightMM": 2100,
+      "confidence": "medium"
+    }
+  ]
+}

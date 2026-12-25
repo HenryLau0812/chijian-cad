@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">尺间 CAD</string>
+    <string name="title_activity_main">尺间 CAD</string>
+    <string name="package_name">com.chijian.lasercad</string>
+    <string name="custom_url_scheme">com.chijian.lasercad</string>
+</resources>

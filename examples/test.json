@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "projectId": "e9fc1230-d0da-4568-a9ba-a2a99faf1367",
+  "projects": [
+    {
+      "id": "e9fc1230-d0da-4568-a9ba-a2a99faf1367",
+      "name": "我的住宅",
+      "floors": [
+        {
+          "id": "cb7dc2b8-7b7e-4dd3-af9d-532a38d09724",
+          "name": "一层",
+          "entities": [
+            {
+              "id": "c754ca13-55fc-448f-9e2f-c10a9d1561ea",
+              "type": "line",
+              "a": {
+                "x": 0,
+                "y": 0
+              },
+              "b": {
+                "x": 4000,
+                "y": 0
+              },
+              "thickness": 150,
+              "source": "手动"
+            },
+            {
+              "id": "c2b44128-2fd6-4e41-a317-239af6ac5b2f",
+              "type": "line",
+              "a": {
+                "x": 4000,
+                "y": 0
+              },
+              "b": {
+                "x": 4000,
+                "y": 3000
+              },
+              "thickness": 150,
+              "source": "手动"
+            },
+            {
+              "id": "18b5659a-ef78-4958-b010-708e15f4d7ef",
+              "type": "line",
+              "a": {
+                "x": 4000,
+                "y": 3000
+              },
+              "b": {
+                "x": 0,
+                "y": 3000
+              },
+              "thickness": 150,
+              "source": "手动"
+            },
+            {
+              "id": "6ad0220a-7a43-47f3-8e03-efe9f647b7b8",
+              "type": "line",
+              "a": {
+                "x": 0,
+                "y": 3000
+              },
+              "b": {
+                "x": 0,
+                "y": 0
+              },
+              "thickness": 0,
+              "source": "闭合"
+            }
+          ],
+          "chain": [],
+          "boundary": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 4000,
+              "y": 0
+            },
+            {
+              "x": 4000,
+              "y": 3000
+            },
+            {
+              "x": 0,
+              "y": 3000
+            },
+            {
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "boundaryIds": [
+            "c754ca13-55fc-448f-9e2f-c10a9d1561ea",
+            "c2b44128-2fd6-4e41-a317-239af6ac5b2f",
+            "18b5659a-ef78-4958-b010-708e15f4d7ef",
+            "6ad0220a-7a43-47f3-8e03-efe9f647b7b8"
+          ],
+          "closed": true,
+          "anchor": {
+            "x": 0,
+            "y": 0
+          },
+          "north": 0,
+          "bearing": 0,
+          "overlays": {
+            "mountains": true,
+            "bagua": true,
+            "center": true
+          },
+          "photos": []
+        }
+      ],
+      "floorId": "cb7dc2b8-7b7e-4dd3-af9d-532a38d09724"
+    }
+  ]
+}

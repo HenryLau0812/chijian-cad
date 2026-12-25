@@ -1,0 +1,10 @@
+import { mkdir,readFile,writeFile } from 'node:fs/promises';
+import { build } from 'esbuild';
+await mkdir('dist',{recursive:true});
+await mkdir('docs',{recursive:true});
+let html=await readFile('src/index.html','utf8');
+await writeFile('docs/index.html',html);
+await writeFile('docs/.nojekyll','');
+await writeFile('dist/index.html',html.replace('</body>','<script src="native.bundle.js"></script></body>'));
+await build({entryPoints:['src/native.js'],bundle:true,format:'iife',outfile:'dist/native.bundle.js',target:['safari16','chrome100'],minify:true});
+console.log('Built dist/index.html + native.bundle.js');

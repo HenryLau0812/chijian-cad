@@ -1,0 +1,25 @@
+{
+  "name": "chijian-laser-cad",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "native:android": "node scripts/setup-native.mjs android",
+    "native:ios": "node scripts/setup-native.mjs ios",
+    "sync": "npm run build && cap sync",
+    "serve": "node scripts/serve.mjs"
+  },
+  "dependencies": {
+    "@capacitor/core": "7.6.11",
+    "@capacitor/android": "7.6.11",
+    "@capacitor/ios": "7.6.11",
+    "@capacitor-community/bluetooth-le": "7.3.2",
+    "@capacitor/filesystem": "^7.1.0",
+    "@capacitor/share": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.6.11",
+    "esbuild": "^0.25.0"
+  }
+}
